@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AZ-401 Self-Assessment Simulator</title>
+  <meta name="description" content="Unofficial AZ-401 practice exam: 60 original questions with timed exam mode, practice mode and a score report by skill area.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5fbf'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <span class="brand">AZ-401 Self-Assessment</span>
+      <span id="timer" class="timer" role="timer" hidden></span>
+    </div>
+  </header>
+
+  <main id="app" class="wrap" tabindex="-1">
+    <noscript><p class="card">This simulator needs JavaScript. Please enable it and reload the page.</p></noscript>
+  </main>
+
+  <p id="announcer" class="sr-only" aria-live="polite"></p>
+
+  <footer class="wrap footer">
+    <p>Unofficial study aid. It is not affiliated with or endorsed by Microsoft or GitHub. All questions are original practice questions, not real exam questions. Passing this simulator does not predict an exam result.</p>
+    <p>
+      <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-401" target="_blank" rel="noopener">Official AZ-401 study guide</a>
+      &middot;
+      <a href="https://github.com/mevijays/training-ado" target="_blank" rel="noopener">Training repository</a>
+    </p>
+  </footer>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
