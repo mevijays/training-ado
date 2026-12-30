@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Microsoft/azure-pipelines-task-lib/master/tasks.schema.json",
+  "id": "a889d3fd-1465-4c0d-9600-1ab6eafd0f23",
+  "name": "SmokeTest",
+  "friendlyName": "Smoke test",
+  "description": "Calls a URL until it answers as expected.",
+  "helpMarkDown": "",
+  "category": "Test",
+  "author": "AZ-401 labs",
+  "version": { "Major": 1, "Minor": 0, "Patch": 0 },
+  "minimumAgentVersion": "4.265.1",
+  "instanceNameFormat": "Smoke test $(url)",
+  "inputs": [
+    { "name": "url", "type": "string", "label": "URL", "required": true, "helpMarkDown": "Full address, for example https://example.com/healthz" },
+    { "name": "expectedStatus", "type": "string", "label": "Expected status", "defaultValue": "200", "required": true },
+    { "name": "expectedText", "type": "string", "label": "Text in the answer", "defaultValue": "", "required": false },
+    { "name": "attempts", "type": "string", "label": "Attempts", "defaultValue": "10", "required": true },
+    { "name": "delaySeconds", "type": "string", "label": "Seconds between attempts", "defaultValue": "5", "required": true }
+  ],
+  "outputVariables": [
+    { "name": "durationMs", "description": "Duration of the successful call in milliseconds" }
+  ],
+  "restrictions": {
+    "commands": { "mode": "restricted" },
+    "settableVariables": { "allowed": ["durationMs"] }
+  },
+  "execution": {
+    "Node24": { "target": "index.js" }
+  }
+}

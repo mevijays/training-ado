@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.Build.Sql/2.4.0">
+  <PropertyGroup>
+    <Name>Shop.Database</Name>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.SqlAzureV12DatabaseSchemaProvider</DSP>
+  </PropertyGroup>
+  <ItemGroup>
+    <PostDeploy Include="Scripts/PostDeploy.sql" />
+  </ItemGroup>
+</Project>

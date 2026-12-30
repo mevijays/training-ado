@@ -1,0 +1,14 @@
+{
+  "name": "az401-feature-flags",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "local": "node local.js",
+    "azure": "node azure.js"
+  },
+  "dependencies": {
+    "@azure/app-configuration-provider": "^2.6.0",
+    "@azure/identity": "^4.0.0",
+    "@microsoft/feature-management": "^2.3.2"
+  }
+}
