@@ -1,0 +1,44 @@
+// Creates 24 hours of invented telemetry. Two hours ago version 2.0 was deployed. Something went wrong.
+// Commands are separated by a line with three dashes.
+.set-or-replace AppRequests <|
+range i from 0 to 28799 step 1
+| extend TimeGenerated = now() - 24h + i * 3s, h = hash(i, 1000), h2 = hash(strcat('b', i), 1000)
+| extend AppVersion = iff(TimeGenerated > now() - 2h, '2.0', '1.9')
+| extend Name = case(h < 500, 'GET /products', h < 850, 'GET /cart', 'POST /orders')
+| extend slow = AppVersion == '2.0' and Name == 'POST /orders'
+| extend DurationMs = toreal(case(Name == 'GET /products', 20 + h2 % 60, Name == 'GET /cart', 40 + h2 % 90, 120 + h2 % 200)) + iff(slow, 1800.0 + h2 * 2, 0.0)
+| extend Success = iff(slow, h2 % 100 >= 18, h2 != 7)
+| project TimeGenerated, OperationId = strcat('op', i), Id = strcat('r', i), Name, DurationMs, Success, ResultCode = iff(Success, '200', '500'), AppRoleName = 'shop-api', AppVersion, ItemCount = 1
+---
+.set-or-replace AppDependencies <|
+AppRequests
+| where Name in ('GET /cart', 'POST /orders')
+| extend calls = iff(AppVersion == '2.0' and Name == 'POST /orders', 12, 1)
+| mv-expand n = range(1, calls) to typeof(long)
+| project TimeGenerated, OperationId, ParentId = Id, Id = strcat(Id, '-', n), Target = 'sql-shop', DependencyType = 'SQL', Name = iff(Name == 'GET /cart', 'SELECT cart', 'SELECT order_item'), DurationMs = iff(calls == 1, DurationMs * 0.6, DurationMs / 13), Success = true, AppRoleName
+---
+.set-or-replace AppExceptions <|
+AppRequests
+| where Success == false
+| project TimeGenerated, OperationId, ExceptionType = iff(AppVersion == '2.0', 'SqlTimeoutException', 'NullReferenceException'), OuterMessage = iff(AppVersion == '2.0', 'Timeout expired. All pooled connections were in use.', 'Object reference not set.'), AppRoleName
+---
+.set-or-replace Perf <|
+range i from 0 to 1439 step 1
+| extend TimeGenerated = now() - 24h + i * 1m
+| mv-expand Computer = dynamic(['vm-web-1', 'vm-web-2', 'vm-sql-1']) to typeof(string)
+| mv-expand CounterName = dynamic(['% Processor Time', 'Available MBytes', '% Free Space', 'Disk Queue Length', 'Bytes Total/sec']) to typeof(string)
+| extend r = hash(strcat(i, Computer, CounterName), 100), incident = TimeGenerated > now() - 2h and Computer == 'vm-sql-1'
+| extend CounterValue = case(
+    CounterName == '% Processor Time', iff(incident, 85.0 + r % 14, 20.0 + r % 25),
+    CounterName == 'Available MBytes', iff(Computer == 'vm-web-2', 6000.0 - i * 3.8 + r, 6000.0 + r),
+    CounterName == '% Free Space', iff(Computer == 'vm-sql-1', 30.0 - i * 0.015, 60.0),
+    CounterName == 'Disk Queue Length', iff(incident, 9.0 + r % 8, toreal(r % 2)),
+    100000.0 + r * 1000)
+| project TimeGenerated, Computer, ObjectName = 'Lab', CounterName, CounterValue
+---
+.set-or-replace PipelineRuns_CL <|
+range i from 1 to 240 step 1
+| extend TimeGenerated = now() - i * 3h, h = hash(strcat('p', i), 100)
+| extend Pipeline = case(h < 50, 'shop-api', h < 80, 'shop-web', 'infrastructure')
+| extend Result = case(Pipeline == 'shop-web' and h % 4 == 0, 'Failed', h % 13 == 0, 'Failed', 'Succeeded')
+| project TimeGenerated, Pipeline, RunId = tostring(1000 - i), Stage = 'Production', Result, Commit = substring(hash_md5(i), 0, 7), DurationMin = toreal(4 + h % 9)

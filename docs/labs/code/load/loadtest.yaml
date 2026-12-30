@@ -1,0 +1,20 @@
+version: v0.1
+testId: az401-node-api
+displayName: AZ-401 Node API
+description: Baseline test used as a quality gate
+testType: Locust
+testPlan: locustfile.py
+engineInstances: 1
+env:
+  - name: LOCUST_USERS
+    value: "20"
+  - name: LOCUST_SPAWN_RATE
+    value: "5"
+  - name: LOCUST_RUN_TIME
+    value: "120"
+failureCriteria:
+  - p95(response_time_ms) > 800
+  - percentage(error) > 2
+autoStop:
+  errorPercentage: 80
+  timeWindow: 60

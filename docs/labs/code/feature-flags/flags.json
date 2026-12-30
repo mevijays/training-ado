@@ -1,0 +1,42 @@
+{
+  "feature_management": {
+    "feature_flags": [
+      {
+        "id": "NewCheckout",
+        "enabled": true,
+        "conditions": {
+          "client_filters": [
+            {
+              "name": "Microsoft.Targeting",
+              "parameters": {
+                "Audience": {
+                  "Users": ["asha@contoso.com"],
+                  "Groups": [
+                    { "Name": "internal", "RolloutPercentage": 100 },
+                    { "Name": "beta", "RolloutPercentage": 50 }
+                  ],
+                  "DefaultRolloutPercentage": 10
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "ButtonColour",
+        "enabled": true,
+        "variants": [
+          { "name": "Blue", "configuration_value": "blue" },
+          { "name": "Green", "configuration_value": "green" }
+        ],
+        "allocation": {
+          "default_when_enabled": "Blue",
+          "percentile": [
+            { "variant": "Blue", "from": 0, "to": 50 },
+            { "variant": "Green", "from": 50, "to": 100 }
+          ]
+        }
+      }
+    ]
+  }
+}

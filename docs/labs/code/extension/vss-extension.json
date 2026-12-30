@@ -1,0 +1,27 @@
+{
+  "manifestVersion": 1,
+  "id": "az401-smoke-test",
+  "publisher": "your-publisher-id",
+  "version": "1.0.0",
+  "name": "AZ-401 smoke test",
+  "description": "A pipeline task that calls a URL until it answers as expected.",
+  "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
+  "categories": ["Azure Pipelines"],
+  "tags": ["smoke test", "health check"],
+  "icons": { "default": "images/icon.png" },
+  "content": { "details": { "path": "overview.md" } },
+  "files": [
+    { "path": "SmokeTest/task.json" },
+    { "path": "SmokeTest/index.js" },
+    { "path": "SmokeTest/package.json" },
+    { "path": "SmokeTest/node_modules" }
+  ],
+  "contributions": [
+    {
+      "id": "smoke-test-task",
+      "type": "ms.vss-distributed-task.task",
+      "targets": ["ms.vss-distributed-task.tasks"],
+      "properties": { "name": "SmokeTest" }
+    }
+  ]
+}

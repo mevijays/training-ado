@@ -1,0 +1,10 @@
+replicaCount: 2
+image:
+  repository: example.azurecr.io/hello-api
+  tag: ""          # the pipeline always sets this
+service:
+  type: ClusterIP
+  port: 80
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { memory: 512Mi }
